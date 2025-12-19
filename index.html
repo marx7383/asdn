@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频+音频网页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            background-color: #000;
+        }
+        .video-container {
+            width: 100%;
+            height: 100%;
+        }
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            position: relative;
+        }
+        .jump-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 24px 48px;
+            font-size: 24px;
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            z-index: 10;
+            outline: none;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+            /* 按钮内文字居中 */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        /* 炫彩闪烁文字样式 */
+        .glow-text {
+            font-size: 28px;
+            font-weight: bold;
+            /* 炫彩渐变背景 */
+            background: linear-gradient(90deg, #ff0000, #ff9900, #33ff00, #0099ff, #9900ff, #ff0099);
+            background-size: 400% 100%;
+            /* 文字渐变 */
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            /* 闪烁+渐变动画 */
+            animation: glow 3s ease infinite, flash 1.5s ease-in-out infinite;
+        }
+        /* 渐变移动动画 */
+        @keyframes glow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        /* 闪烁动画 */
+        @keyframes flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+            75% { opacity: 1; }
+        }
+        .jump-btn .normal-text {
+            font-size: 22px;
+            color: #333;
+            margin-top: 4px;
+        }
+        .jump-btn:hover {
+            background: #fff;
+            transform: translate(-50%, -50%) scale(1.05);
+            transition: all 0.3s;
+        }
+        .jump-btn:active {
+            transform: translate(-50%, -50%) scale(0.98);
+        }
+        .audio-tip {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-size: 14px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 8px 16px;
+            border-radius: 4px;
+            display: none;
+            z-index: 10;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="video-container">
+        <video id="bg-video" src="./video/多重影像.mp4" autoplay muted loop playsinline>
+            您的浏览器不支持HTML5视频播放
+        </video>
+    </div>
+
+    <!-- 跳转按钮 - 新增炫彩文字 -->
+    <button class="jump-btn" onclick="window.open('https://29.xqe1.asia/links/4FF742BD', '_blank')">
+        <span class="glow-text">晴栀卡网专卖店</span>
+        <span class="normal-text">点击跳转</span>
+    </button>
+
+    <audio id="bg-audio" src="./audio/漂移的面包车.ncm" loop preload="auto">
+        浏览器不支持音频播放
+    </audio>
+
+    <div class="audio-tip" id="audio-tip">点击页面任意位置播放音频</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            const audio = document.getElementById('bg-audio');
+            const tip = document.getElementById('audio-tip');
+            const video = document.getElementById('bg-video');
+
+            video.onerror = function() {
+                console.error('视频加载失败');
+                document.body.style.background = '#000 url("./images/视频封面.jpg") center/cover no-repeat';
+            };
+
+            async function playAudio() {
+                try {
+                    await audio.play();
+                    console.log('音频已自动播放');
+                    tip.style.display = 'none';
+                } catch (err) {
+                    console.log('自动播放失败，等待用户交互:', err.message);
+                    tip.style.display = 'block';
+                    
+                    document.body.addEventListener('click', async function handleClick() {
+                        try {
+                            await audio.play();
+                            tip.style.display = 'none';
+                            console.log('用户点击后音频播放成功');
+                        } catch (innerErr) {
+                            console.error('用户点击后仍无法播放音频:', innerErr.message);
+                            tip.textContent = '音频播放失败，请检查文件路径';
+                        }
+                    }, { once: true });
+                }
+            }
+
+            playAudio();
+        });
+    </script>
+</body>
+</html>
